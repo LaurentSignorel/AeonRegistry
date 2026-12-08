@@ -37,6 +37,8 @@ app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseMiddleware<BlockIdentityEndpoints>();
+
 var authGroupRoute = app.MapGroup("/api/auth")
     .WithTags("Admin");
 authGroupRoute.MapIdentityApi<ApplicationUser>();
