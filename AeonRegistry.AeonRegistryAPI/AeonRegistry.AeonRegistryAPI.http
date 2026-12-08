@@ -1,0 +1,11 @@
+@AeonRegistry.AeonRegistryAPI_HostAddress = http://localhost:5049
+
+GET {{AeonRegistry.AeonRegistryAPI_HostAddress}}/
+Accept: application/json
+
+###
+
+GET {{AeonRegistry.AeonRegistryAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
