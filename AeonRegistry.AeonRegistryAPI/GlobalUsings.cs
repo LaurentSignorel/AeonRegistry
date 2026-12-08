@@ -1,0 +1,1 @@
+global using AeonRegistry.AeonRegistryAPI.Extensions;
