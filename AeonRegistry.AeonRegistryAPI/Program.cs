@@ -12,6 +12,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 // Define a simple endpoint to return a welcome message
 app.MapGet("/api/Welcome", () =>
