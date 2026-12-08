@@ -14,6 +14,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Define a simple endpoint to return a welcome message
 app.MapGet("/api/Welcome", () =>
 {
     var response = new
