@@ -1,3 +1,4 @@
+using AeonRegistry.AeonRegistryAPI.Endpoints.Home.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace AeonRegistry.AeonRegistryAPI.Endpoints.Home;

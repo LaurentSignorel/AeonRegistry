@@ -1,4 +1,4 @@
-namespace AeonRegistry.AeonRegistryAPI.Models.Response;
+namespace AeonRegistry.AeonRegistryAPI.Endpoints.Home.Models;
 
 public class WelcomeResponse
 {

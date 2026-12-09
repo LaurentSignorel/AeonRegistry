@@ -1,4 +1,5 @@
 using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
+using AeonRegistry.AeonRegistryAPI.Endpoints.Home;
 using AeonRegistry.AeonRegistryAPI.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
