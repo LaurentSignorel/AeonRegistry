@@ -1,6 +1,8 @@
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
 using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -55,6 +57,16 @@ public static class CustomIdentityEndpoints
             .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound)
             .RequireAuthorization();
+        
+        group.MapGet("/manage/users", ListAllUsers)
+            .WithName("ListAllUsers")
+            .WithDescription("Retrieve the list of users")
+            .WithSummary("Retrieve the list of all users registered")
+            .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces<IEnumerable<UserProfileResponse>>()
+            .RequireAuthorization();
 
         return route;
     }
@@ -64,7 +76,8 @@ public static class CustomIdentityEndpoints
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager,
         IEmailSender emailSender,
-        IConfiguration config)
+        IConfiguration config
+    )
     {
         if (string.IsNullOrWhiteSpace(request.Email))
         {
@@ -120,7 +133,8 @@ public static class CustomIdentityEndpoints
 
     private static async Task<IResult> ResetPassword(
         ResetPasswordRequest request,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager
+    )
     {
         if (string.IsNullOrEmpty(request.Email) ||
             string.IsNullOrEmpty(request.ResetCode) ||
@@ -163,7 +177,8 @@ public static class CustomIdentityEndpoints
         ForgotPasswordRequest request,
         UserManager<ApplicationUser> userManager,
         IEmailSender emailSender,
-        IConfiguration config)
+        IConfiguration config
+    )
     {
         if (string.IsNullOrEmpty(request.Email))
         {
@@ -199,7 +214,8 @@ public static class CustomIdentityEndpoints
 
     private static async Task<IResult> GetProfileInfo(
         ClaimsPrincipal principal,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager
+    )
     {
         var user = await userManager.GetUserAsync(principal);
 
@@ -223,7 +239,8 @@ public static class CustomIdentityEndpoints
     private static async Task<IResult> UpdateProfile(
         UpdateUserProfileRequest request,
         ClaimsPrincipal principal,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager
+    )
     {
         if (string.IsNullOrEmpty(request.FirstName) ||
             string.IsNullOrEmpty(request.LastName))
@@ -249,5 +266,22 @@ public static class CustomIdentityEndpoints
         }
 
         return Results.Ok(new {Message = "Profile updated successfuly"});
+    }
+
+    private static async Task<IResult> ListAllUsers(
+        UserManager<ApplicationUser> userManager
+    )
+    {
+        var users = userManager.Users
+            .Select(u => new UserProfileResponse
+            {
+                Id = u.Id,
+                Email = u.Email,
+                FirstName = u.FirstName,
+                LastName = u.FirstName,
+                FullName = u.FullName
+            }).ToList();
+            
+        return Results.Ok(users);
     }
 }
