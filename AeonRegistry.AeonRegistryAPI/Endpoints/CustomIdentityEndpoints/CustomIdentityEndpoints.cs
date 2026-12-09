@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints.Models;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,14 @@ public static class CustomIdentityEndpoints
             .WithSummary("Custom Forgot Password")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest);
+        
+        group.MapGet("/manage/profile", GetProfileInfo)
+            .WithName("GetProfileInfo")
+            .WithDescription("Get current user profile info")
+            .WithSummary("Get the current user profile")
+            .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
 
         return route;
     }
@@ -175,5 +184,28 @@ public static class CustomIdentityEndpoints
         );
 
         return Results.Ok(new { Message = "If the user exists, we'll send a password reset link."});
+    }
+
+    private static async Task<IResult> GetProfileInfo(
+        ClaimsPrincipal principal,
+        UserManager<ApplicationUser> userManager)
+    {
+        var user = await userManager.GetUserAsync(principal);
+
+        if (user is null)
+        {
+            return Results.NotFound();
+        }
+
+        var response = new UserProfileResponse
+        {
+            Id = user.Id,
+            Email = user.Email,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            FullName = user.FullName
+        };
+
+        return Results.Ok(response);
     }
 }
