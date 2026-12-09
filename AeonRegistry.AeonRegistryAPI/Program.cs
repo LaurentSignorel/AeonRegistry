@@ -1,4 +1,6 @@
+using AeonRegistry.AeonRegistryAPI.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +21,8 @@ builder.Services.AddIdentityApiEndpoints<ApplicationUser>(options =>
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+
+builder.Services.AddTransient<IEmailSender, ConsoleEmailService>();
 
 builder.Services.AddValidation();
 
