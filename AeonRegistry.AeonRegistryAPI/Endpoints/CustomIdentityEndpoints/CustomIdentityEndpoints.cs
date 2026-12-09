@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore.Update;
 
 namespace AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
 
@@ -36,12 +37,22 @@ public static class CustomIdentityEndpoints
             .WithSummary("Custom Forgot Password")
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest);
-        
+
         group.MapGet("/manage/profile", GetProfileInfo)
             .WithName("GetProfileInfo")
             .WithDescription("Get current user profile info")
             .WithSummary("Get the current user profile")
             .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
+
+        group.MapPut("/manage/profile", UpdateProfile)
+            .WithName("UpdateProfile")
+            .WithDescription("Update current user profile info")
+            .WithSummary("Update the current user profile")
+            .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound)
             .RequireAuthorization();
 
@@ -156,14 +167,14 @@ public static class CustomIdentityEndpoints
     {
         if (string.IsNullOrEmpty(request.Email))
         {
-            return Results.BadRequest(new { Message = "Email is required."});
+            return Results.BadRequest(new { Message = "Email is required." });
         }
 
         var user = await userManager.FindByEmailAsync(request.Email);
 
         if (user is null)
         {
-            return Results.Ok(new { Message = "If the user exists, we'll send a password reset link."});
+            return Results.Ok(new { Message = "If the user exists, we'll send a password reset link." });
         }
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
@@ -183,7 +194,7 @@ public static class CustomIdentityEndpoints
             """
         );
 
-        return Results.Ok(new { Message = "If the user exists, we'll send a password reset link."});
+        return Results.Ok(new { Message = "If the user exists, we'll send a password reset link." });
     }
 
     private static async Task<IResult> GetProfileInfo(
@@ -207,5 +218,36 @@ public static class CustomIdentityEndpoints
         };
 
         return Results.Ok(response);
+    }
+
+    private static async Task<IResult> UpdateProfile(
+        UpdateUserProfileRequest request,
+        ClaimsPrincipal principal,
+        UserManager<ApplicationUser> userManager)
+    {
+        if (string.IsNullOrEmpty(request.FirstName) ||
+            string.IsNullOrEmpty(request.LastName))
+        {
+            return Results.BadRequest(new {Message = "Firstname and Lastname must be filled."});
+        }
+
+        var user = await userManager.GetUserAsync(principal);
+
+        if (user is null)
+        {
+            return Results.NotFound();
+        }
+
+        user.FirstName = request.FirstName;
+        user.LastName = request.LastName;
+
+        var result = await userManager.UpdateAsync(user);
+
+        if (!result.Succeeded)
+        {
+            return Results.BadRequest(new {Message = $"Update failed : {result.Errors}"});
+        }
+
+        return Results.Ok(new {Message = "Profile updated successfuly"});
     }
 }
