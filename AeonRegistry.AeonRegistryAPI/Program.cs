@@ -1,3 +1,4 @@
+using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
 using AeonRegistry.AeonRegistryAPI.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -47,6 +48,7 @@ var authGroupRoute = app.MapGroup("/api/auth")
     .WithTags("Admin");
 authGroupRoute.MapIdentityApi<ApplicationUser>();
 
+app.MapCustomIdentityEntpoints();
 app.MapHomeEndpoints();
 
 app.Run();

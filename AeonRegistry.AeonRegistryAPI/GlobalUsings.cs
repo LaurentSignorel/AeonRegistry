@@ -6,3 +6,4 @@ global using AeonRegistry.AeonRegistryAPI.Models.Response;
 global using AeonRegistry.AeonRegistryAPI.Middleware;
 
 global using Microsoft.EntityFrameworkCore;
+global using System.ComponentModel.DataAnnotations;
