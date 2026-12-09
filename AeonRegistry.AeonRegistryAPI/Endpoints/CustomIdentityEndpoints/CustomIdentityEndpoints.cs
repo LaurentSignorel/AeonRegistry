@@ -29,6 +29,13 @@ public static class CustomIdentityEndpoints
             .Produces(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest);
 
+        group.MapPost("/forgot-password", ForgotPassword)
+            .WithName("ForgotPassword")
+            .WithDescription("Custom forgot password flow")
+            .WithSummary("Custom Forgot Password")
+            .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest);
+
         return route;
     }
 
@@ -75,6 +82,7 @@ public static class CustomIdentityEndpoints
         var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
         var baseUrl = config["BaseUrl"] ?? "https://localhost:7114";
+        var setpasswordLink = $"{baseUrl}/setpassword.html?email={request.Email}&resetCode={encodedToken}";
 
         await emailSender.SendEmailAsync(
             request.Email,
@@ -82,7 +90,7 @@ public static class CustomIdentityEndpoints
             $"""
             Your account has been created, please follow the link bellow to change your password.
 
-            {baseUrl}/setpassword.html?email={request.Email}&resetCode={encodedToken}
+            {setpasswordLink}
 
             """
         );
@@ -92,8 +100,7 @@ public static class CustomIdentityEndpoints
 
     private static async Task<IResult> ResetPassword(
         ResetPasswordRequest request,
-        UserManager<ApplicationUser> userManager
-    )
+        UserManager<ApplicationUser> userManager)
     {
         if (string.IsNullOrEmpty(request.Email) ||
             string.IsNullOrEmpty(request.ResetCode) ||
@@ -128,7 +135,45 @@ public static class CustomIdentityEndpoints
         }
         catch (Exception)
         {
-            return Results.InternalServerError(new { Message = "Oups, something went wrong."});
+            return Results.InternalServerError(new { Message = "Oups, something went wrong." });
         }
+    }
+
+    private static async Task<IResult> ForgotPassword(
+        ForgotPasswordRequest request,
+        UserManager<ApplicationUser> userManager,
+        IEmailSender emailSender,
+        IConfiguration config)
+    {
+        if (string.IsNullOrEmpty(request.Email))
+        {
+            return Results.BadRequest(new { Message = "Email is required."});
+        }
+
+        var user = await userManager.FindByEmailAsync(request.Email);
+
+        if (user is null)
+        {
+            return Results.Ok(new { Message = "If the user exists, we'll send a password reset link."});
+        }
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+        var baseUrl = config["BaseUrl"] ?? "https://localhost:7114";
+        var resetLink = $"{baseUrl}/reset-password.html?email={request.Email}&resetCode={encodedToken}";
+
+        await emailSender.SendEmailAsync(
+            request.Email,
+            "Password reset",
+            $"""
+            To reset your password, please follow the link bellow.
+
+            {resetLink}
+
+            """
+        );
+
+        return Results.Ok(new { Message = "If the user exists, we'll send a password reset link."});
     }
 }
