@@ -1,6 +1,8 @@
 using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
 using AeonRegistry.AeonRegistryAPI.Endpoints.Home;
+using AeonRegistry.AeonRegistryAPI.Endpoints.Sites;
 using AeonRegistry.AeonRegistryAPI.Services;
+using AeonRegistry.AeonRegistryAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 
@@ -25,6 +27,7 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
 
 builder.Services.AddTransient<IEmailSender, ConsoleEmailService>();
+builder.Services.AddScoped<ISiteService, SiteService>();
 
 builder.Services.AddValidation();
 
@@ -54,6 +57,8 @@ var authGroupRoute = app.MapGroup("/api/auth")
 authGroupRoute.MapIdentityApi<ApplicationUser>();
 
 app.MapCustomIdentityEntpoints();
+app.MapSiteEndpoints();
+
 app.MapHomeEndpoints();
 
 app.Run();
