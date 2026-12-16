@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+
 builder.Services.AddOpenAPISwagger();
 
 var connectionString = DataUtility.GetConnectionString(builder.Configuration);
