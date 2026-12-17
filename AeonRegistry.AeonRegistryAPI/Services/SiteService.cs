@@ -40,7 +40,48 @@ public class SiteService(
                 Coordinates = s.Coordinates,
                 Latitude = s.Latitude,
                 Longitude = s.Longitude,
+                Description = s.Description,
                 PublicNarrative = s.PublicNarrative
+            })
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<IEnumerable<PrivateSiteResponse>> GetAllPrivateSitesAsync(CancellationToken ct)
+    {
+        logger.LogInformation("Retrieving all private sites from the database.");
+        return await context.Sites
+            .AsNoTracking()
+            .Select(s => new PrivateSiteResponse
+            {
+                Id = s.Id,
+                Name = s.Name!,
+                Location = s.Location,
+                Coordinates = s.Coordinates,
+                Latitude = s.Latitude,
+                Longitude = s.Longitude,
+                Description = s.Description,
+                PublicNarrative = s.PublicNarrative,
+                AeonNarrative = s.AeonNarrative
+            })
+            .ToListAsync(ct);
+    }
+
+    public async Task<PrivateSiteResponse?> GetPrivateSiteByIdAsync(int id, CancellationToken ct)
+    {
+        return await context.Sites
+            .AsNoTracking()
+            .Where(s => s.Id == id)
+            .Select(s => new PrivateSiteResponse
+            {
+                Id = s.Id,
+                Name = s.Name!,
+                Location = s.Location,
+                Coordinates = s.Coordinates,
+                Latitude = s.Latitude,
+                Longitude = s.Longitude,
+                Description = s.Description,
+                PublicNarrative = s.PublicNarrative,
+                AeonNarrative = s.AeonNarrative
             })
             .FirstOrDefaultAsync(ct);
     }
