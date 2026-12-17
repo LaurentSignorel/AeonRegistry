@@ -1,4 +1,5 @@
 using System;
+using AeonRegistry.AeonRegistryAPI.Models.Request;
 using AeonRegistry.AeonRegistryAPI.Models.Response;
 using AeonRegistry.AeonRegistryAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -11,15 +12,15 @@ public static class SiteEndpoints
     public static IEndpointRouteBuilder MapSiteEndpoints(this IEndpointRouteBuilder routes)
     {
         var publicGroup = routes.MapGroup("/api/public/sites")
-            .WithTags("Sites - Public");
+            .WithTags("Sites - Public")
+            .AllowAnonymous();
 
         publicGroup.MapGet("/", GetAllPublicSites)
             .WithName(nameof(GetAllPublicSites))
             .Produces<IEnumerable<PublicSiteResponse>>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Get All Sites (Public)")
-            .WithDescription("Retrieves all public site records.")
-            .AllowAnonymous();
+            .WithDescription("Retrieves all public site records.");
         
         publicGroup.MapGet("/{id:int}", GetPublicSiteById)
             .WithName(nameof(GetPublicSiteById))
@@ -27,12 +28,11 @@ public static class SiteEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Get Site by ID (Public)")
-            .WithDescription("Retrieves a public site record.")
-            .AllowAnonymous();
+            .WithDescription("Retrieves a public site record.");
         
         var privateGroup = routes.MapGroup("/api/private/sites")
-            .RequireAuthorization()
-            .WithTags("Sites - Private");
+            .WithTags("Sites - Private")
+            .RequireAuthorization();
 
         privateGroup.MapGet("/", GetAllPrivateSites)
             .WithName(nameof(GetAllPrivateSites))
@@ -41,8 +41,7 @@ public static class SiteEndpoints
             .Produces(StatusCodes.Status403Forbidden)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Get All Sites (Private)")
-            .WithDescription("Retrieves all private site records.")
-            .RequireAuthorization();
+            .WithDescription("Retrieves all private site records.");
         
         privateGroup.MapGet("/{id:int}", GetPrivateSiteById)
             .WithName(nameof(GetPrivateSiteById))
@@ -52,8 +51,19 @@ public static class SiteEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Get Site by ID (private)")
-            .WithDescription("Retrieves a private site record.")
-            .RequireAuthorization();
+            .WithDescription("Retrieves a private site record.");
+
+        privateGroup.MapPost("/", CreateSite)
+            .WithName(nameof(CreateSite))
+            .Accepts<CreateSiteRequest>("application/json")
+            .Produces<PrivateSiteResponse>(StatusCodes.Status201Created)
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status500InternalServerError)
+            .WithSummary("Create a new site")
+            .WithDescription("Create a new site record.");
 
         return routes;
     }
@@ -97,5 +107,14 @@ public static class SiteEndpoints
             return TypedResults.NotFound();
         }
         return TypedResults.Ok(site);
+    }
+
+    private static async Task<Results<Created<PrivateSiteResponse>, ValidationProblem>> CreateSite(
+        CreateSiteRequest request,
+        ISiteService service,
+        CancellationToken ct)
+    {
+        var createdSite = await service.CreateSiteAsync(request, ct);
+        return TypedResults.Created($"/api/private/sites/{createdSite.Id}", createdSite);
     }
 }

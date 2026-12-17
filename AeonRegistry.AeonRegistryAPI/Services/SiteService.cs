@@ -1,4 +1,5 @@
 using System;
+using AeonRegistry.AeonRegistryAPI.Models.Request;
 using AeonRegistry.AeonRegistryAPI.Models.Response;
 using AeonRegistry.AeonRegistryAPI.Services.Interfaces;
 
@@ -84,5 +85,36 @@ public class SiteService(
                 AeonNarrative = s.AeonNarrative
             })
             .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<PrivateSiteResponse> CreateSiteAsync(CreateSiteRequest request, CancellationToken ct)
+    {
+        var site = new Site
+        {
+            Name = request.Name,
+            Location = request.Location,
+            Coordinates = request.Coordinates,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            Description = request.Description,
+            PublicNarrative = request.PublicNarrative,
+            AeonNarrative = request.AeonNarrative
+        };
+
+        await context.Sites.AddAsync(site, ct);
+        await context.SaveChangesAsync(ct);
+        
+        return new PrivateSiteResponse
+        {
+            Id = site.Id,
+            Name = site.Name,
+            Location = site.Location,
+            Coordinates = site.Coordinates,
+            Latitude = site.Latitude,
+            Longitude = site.Longitude,
+            Description = site.Description,
+            PublicNarrative = site.PublicNarrative,
+            AeonNarrative = site.AeonNarrative
+        };
     }
 }
