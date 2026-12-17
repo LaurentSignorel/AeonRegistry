@@ -64,6 +64,18 @@ public static class SiteEndpoints
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Create a new site")
             .WithDescription("Create a new site record.");
+        
+        privateGroup.MapPut("/{id:int}", UpdateSite)
+            .WithName(nameof(UpdateSite))
+            .Accepts<UpdateSiteRequest>("application/json")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status500InternalServerError)
+            .WithSummary("Update an existing site")
+            .WithDescription("Update an existing site record.");
 
         return routes;
     }
@@ -116,5 +128,19 @@ public static class SiteEndpoints
     {
         var createdSite = await service.CreateSiteAsync(request, ct);
         return TypedResults.Created($"/api/private/sites/{createdSite.Id}", createdSite);
+    }
+
+    private static async Task<Results<NoContent, NotFound, ValidationProblem>> UpdateSite(
+        int id,
+        UpdateSiteRequest request,
+        ISiteService service,
+        CancellationToken ct)
+    {
+        var updated = await service.UpdateSiteAsync(id, request, ct);
+        if (!updated)
+        {
+            return TypedResults.NotFound();
+        }
+        return TypedResults.NoContent();
     }
 }

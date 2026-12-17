@@ -117,4 +117,26 @@ public class SiteService(
             AeonNarrative = site.AeonNarrative
         };
     }
+
+    public async Task<bool> UpdateSiteAsync(int id, UpdateSiteRequest request, CancellationToken ct)
+    {
+        var site = await context.Sites.FindAsync(id, ct);
+        if (site is null)
+        {
+            logger.LogWarning("Site with ID {SiteId} not found for update.", id);
+            return false;
+        }
+        
+        site.Name = request.Name;
+        site.Location = request.Location;
+        site.Coordinates = request.Coordinates;
+        site.Latitude = request.Latitude;
+        site.Longitude = request.Longitude;
+        site.Description = request.Description;
+        site.PublicNarrative = request.PublicNarrative;
+        site.AeonNarrative = request.AeonNarrative;
+
+        await context.SaveChangesAsync(ct);
+        return true;
+    }
 }
