@@ -120,7 +120,7 @@ public class SiteService(
 
     public async Task<bool> UpdateSiteAsync(int id, UpdateSiteRequest request, CancellationToken ct)
     {
-        var site = await context.Sites.FindAsync(id, ct);
+        var site = await context.Sites.FindAsync([id, ct], cancellationToken: ct);
         if (site is null)
         {
             logger.LogWarning("Site with ID {SiteId} not found for update.", id);
@@ -136,6 +136,20 @@ public class SiteService(
         site.PublicNarrative = request.PublicNarrative;
         site.AeonNarrative = request.AeonNarrative;
 
+        await context.SaveChangesAsync(ct);
+        return true;
+    }
+
+    public async Task<bool> DeleteSiteAsync(int id, CancellationToken ct)
+    {
+        var site = await context.Sites.FindAsync([id, ct], cancellationToken: ct);
+        if (site is null)
+        {
+            logger.LogWarning("Site with ID {SiteId} not found for deletion.", id);
+            return false;
+        }
+
+        context.Sites.Remove(site);
         await context.SaveChangesAsync(ct);
         return true;
     }

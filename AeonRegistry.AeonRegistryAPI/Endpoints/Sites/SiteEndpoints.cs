@@ -77,6 +77,16 @@ public static class SiteEndpoints
             .WithSummary("Update an existing site")
             .WithDescription("Update an existing site record.");
 
+        privateGroup.MapDelete("/{id:int}", DeleteSite)
+            .WithName(nameof(DeleteSite))
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status500InternalServerError)
+            .WithSummary("Delete a site")
+            .WithDescription("Delete a site record.");
+
         return routes;
     }
 
@@ -138,6 +148,19 @@ public static class SiteEndpoints
     {
         var updated = await service.UpdateSiteAsync(id, request, ct);
         if (!updated)
+        {
+            return TypedResults.NotFound();
+        }
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<NoContent, NotFound>> DeleteSite(
+        int id,
+        ISiteService service,
+        CancellationToken ct)
+    {
+        var deleted = await service.DeleteSiteAsync(id, ct);
+        if (!deleted)
         {
             return TypedResults.NotFound();
         }
