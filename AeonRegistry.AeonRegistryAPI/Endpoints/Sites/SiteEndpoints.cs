@@ -9,7 +9,7 @@ namespace AeonRegistry.AeonRegistryAPI.Endpoints.Sites;
 public static class SiteEndpoints
 {
     //Enpoints groups
-    public static IEndpointRouteBuilder MapSiteEndpoints(this IEndpointRouteBuilder routes)
+    public static void MapSiteEndpoints(this IEndpointRouteBuilder routes)
     {
         var publicGroup = routes.MapGroup("/api/public/sites")
             .WithTags("Sites - Public")
@@ -86,8 +86,6 @@ public static class SiteEndpoints
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Delete a site")
             .WithDescription("Delete a site record.");
-
-        return routes;
     }
 
     //Handlers

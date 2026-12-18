@@ -13,7 +13,7 @@ namespace AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
 
 public static class CustomIdentityEndpoints
 {
-    public static IEndpointRouteBuilder MapCustomIdentityEntpoints(this IEndpointRouteBuilder route)
+    public static void MapCustomIdentityEntpoints(this IEndpointRouteBuilder route)
     {
         var group = route.MapGroup("/api/auth")
             .WithTags("Admin");
@@ -67,8 +67,6 @@ public static class CustomIdentityEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .Produces<IEnumerable<UserProfileResponse>>()
             .RequireAuthorization();
-
-        return route;
     }
 
     private static async Task<IResult> RegisterUser(

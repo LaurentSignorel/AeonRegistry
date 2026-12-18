@@ -1,0 +1,16 @@
+using System;
+
+namespace AeonRegistry.AeonRegistryAPI.Models.Response;
+
+public class PublicArtifactResponse
+{
+    public int Id { get; set; }
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+    public string? PublicNarrative { get; set; }
+    public DateTime DateDiscovered { get; set; }
+    public string? Type { get; set; }
+    public int SiteId { get; set; }
+    public string? SiteName { get; set; }
+    public string? PrimaryMediaFileUrl { get; set; }
+}

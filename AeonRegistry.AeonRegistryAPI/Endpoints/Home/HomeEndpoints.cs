@@ -5,7 +5,7 @@ namespace AeonRegistry.AeonRegistryAPI.Endpoints.Home;
 
 public static class HomeEndpoints
 {
-    public static IEndpointRouteBuilder MapHomeEndpoints(this IEndpointRouteBuilder route)
+    public static void MapHomeEndpoints(this IEndpointRouteBuilder route)
     {
         var homeGroup = route.MapGroup("/api/home")
             .WithTags("Home");
@@ -15,7 +15,6 @@ public static class HomeEndpoints
             .WithSummary("Welcome Message")
             .WithDescription("Displays a welcome message");
 
-        return route;
     }
 
     private static Ok<WelcomeResponse> GetWelcomeMessage(CancellationToken cancellationToken)

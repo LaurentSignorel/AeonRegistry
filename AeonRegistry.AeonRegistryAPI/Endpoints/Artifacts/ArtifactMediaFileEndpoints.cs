@@ -8,7 +8,7 @@ namespace AeonRegistry.AeonRegistryAPI.Endpoints.Artifacts;
 public static class ArtifactMediaFileEndpoints
 {
 
-    public static IEndpointRouteBuilder MapArtifactMediaFileEndpoints(this IEndpointRouteBuilder route)
+    public static void MapArtifactMediaFileEndpoints(this IEndpointRouteBuilder route)
     {
         var publicGroup = route.MapGroup("/api/public/artifacts/images")
             .AllowAnonymous()
@@ -39,8 +39,6 @@ public static class ArtifactMediaFileEndpoints
             .Produces(StatusCodes.Status500InternalServerError)
             .WithSummary("Upload artifact media file (private)")
             .WithDescription("Upload an image or a file for an artifact");
-
-        return route;
     }
     private static async Task<Results<FileContentHttpResult, NotFound>> GetAtricaftMediaFile(
         int id,

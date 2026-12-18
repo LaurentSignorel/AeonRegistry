@@ -33,6 +33,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddTransient<IEmailSender, ConsoleEmailService>();
 builder.Services.AddScoped<ISiteService, SiteService>();
 builder.Services.AddScoped<IArtifactMediaFileService, ArtifactMediaFileService>();
+builder.Services.AddScoped<IArtifactService, ArtifactService>();
 
 builder.Services.AddValidation();
 
@@ -63,6 +64,7 @@ authGroupRoute.MapIdentityApi<ApplicationUser>();
 
 app.MapCustomIdentityEntpoints();
 app.MapSiteEndpoints();
+app.MapArtifactEndpoints();
 app.MapArtifactMediaFileEndpoints();
 
 app.MapHomeEndpoints();
