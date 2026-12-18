@@ -1,3 +1,4 @@
+using AeonRegistry.AeonRegistryAPI.Endpoints.Artifacts;
 using AeonRegistry.AeonRegistryAPI.Endpoints.CustomIdentityEndpoints;
 using AeonRegistry.AeonRegistryAPI.Endpoints.Home;
 using AeonRegistry.AeonRegistryAPI.Endpoints.Sites;
@@ -31,6 +32,7 @@ builder.Services.AddAuthorizationBuilder()
 
 builder.Services.AddTransient<IEmailSender, ConsoleEmailService>();
 builder.Services.AddScoped<ISiteService, SiteService>();
+builder.Services.AddScoped<IArtifactMediaFileService, ArtifactMediaFileService>();
 
 builder.Services.AddValidation();
 
@@ -61,6 +63,7 @@ authGroupRoute.MapIdentityApi<ApplicationUser>();
 
 app.MapCustomIdentityEntpoints();
 app.MapSiteEndpoints();
+app.MapArtifactMediaFileEndpoints();
 
 app.MapHomeEndpoints();
 
